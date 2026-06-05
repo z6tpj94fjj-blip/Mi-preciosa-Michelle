@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Michelle</title>
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      -webkit-text-size-adjust: 100%;
+      touch-action: manipulation; /* Bloquea el zoom por doble toque en móviles */
+      background-color: #ffedf3; /* Rosa muy suave */
+      overscroll-behavior: none; /* Bloquea el efecto rebote al forzar el scroll arriba/abajo */
+    }
+
+    /* Capa anclada que soluciona los espacios en blanco del fondo en dispositivos móviles */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background:
+        radial-gradient(circle at top left, #f8bbd0 0%, transparent 50%),
+        radial-gradient(circle at bottom right, #f48fb1 0%, transparent 50%),
+        linear-gradient(135deg, #fce4ec, #f8bbd0);
+      background-size: cover;
+      z-index: -1;
+    }
+
+    .screen {
+      display: none;
+      justify-content: center;
+      text-align: center;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .active {
+      display: flex;
+    }
+
+    .password-screen {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      padding: 20px;
+    }
+
+    .glass-card {
+      width: 100%;
+      max-width: 360px;
+      padding: 25px;
+      box-sizing: border-box;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 28px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    }
+
+    .glass-card h2 {
+      color: #530821;
+      margin-top: 0;
+      font-size: 22px;
+      margin-bottom: 15px;
+    }
+
+    #notepadScreen {
+      min-height: 100vh;
+      padding: 30px 15px;
+      box-sizing: border-box;
+      align-items: center;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 65px);
+      gap: 12px;
+      margin-top: 20px;
+      justify-content: center;
+    }
+
+    .key {
+      background-color: #530821;
+      border: none;
+      border-radius: 12px;
+      font-size: 22px;
+      padding: 14px;
+      cursor: pointer;
+      color: #ffeded;
+      transition: background 0.2s, transform 0.1s;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation; /* Bloquea el zoom en los botones */
+    }
+
+    .key:hover {
+      background-color: #bd5e7d;
+    }
+
+    .key:active {
+      transform: scale(0.92);
+    }
+
+    .input-display {
+      font-size: 26px;
+      margin-top: 15px;
+      letter-spacing: 6px;
+      color: #530821;
+      font-weight: bold;
+      height: 35px;
+    }
+
+    .notepad {
+      width: 100%;
+      max-width: 350px;
+      margin: 0 auto;
+      padding: 25px 20px;
+      box-sizing: border-box;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(25px) saturate(180%);
+      -webkit-backdrop-filter: blur(25px) saturate(180%);
+      border: 1px solid rgba(255, 227, 253, 0.648);
+      border-radius: 28px;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
+      text-align: left;
+      line-height: 1.3;
+      position: relative;
+      overflow: hidden;
+      color: #000000; /* Cambiado a negro total */
+    }
+
+    .notepad::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    #notepadScreen.active .notepad {
+      animation: glassAppear 0.6s ease-out;
+    }
+
+    @keyframes glassAppear {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .notepad h3 {
+      font-size: 14.5px; 
+      text-align: right;
+      color: #000000; /* Cambiado a negro total */
+      margin-top: 0;
+      margin-bottom: 5px;
+      font-weight: 550;
+    }
+
+    .notepad h4 {
+      font-size: 13px; 
+      text-align: right;
+      color: #000000; /* Cambiado a negro total */
+      margin-top: 0;
+      margin-bottom: 5px;
+      font-weight: 550;
+    }
+
+    .notepad h5 {
+      font-size: 13px; 
+      text-align: right;
+      color: #53082151; /* Cambiado a negro total */
+      margin-top: 0;
+      margin-bottom: 5px;
+      font-weight: 200;
+    }
+
+    .notepad h6 {
+      font-size: 20px; 
+      color: #530821; /* Cambiado a negro total */
+      margin-top: 0;
+      margin-bottom: 20px;
+      font-weight: 700;
+    }
+
+    .notepad p {
+      text-align: justify;
+      /* Corrección para evitar espacios excesivos */
+      -webkit-hyphens: auto;
+      -ms-hyphens: auto;
+      hyphens: auto;
+      
+      font-size: 15px;
+      margin: 14px 4px;
+      word-wrap: break-word;
+      color: #000000; /* Cambiado a negro total */
+      font-family: Arial, sans-serif; /* Se asegura la fuente Arial */
+      font-weight: 300; /* Hace la letra un poco más gruesa */
+    }
+  </style>
+</head>
+<body>
+
+  <div id="passwordScreen" class="screen password-screen active">
+    <div class="glass-card">
+      <h2>A ver preciosa, adivina 🫢</h2>
+      <div class="input-display" id="inputDisplay">******</div>
+
+      <div class="keypad">
+        <button class="key" onclick="enterDigit('1')">1</button>
+        <button class="key" onclick="enterDigit('2')">2</button>
+        <button class="key" onclick="enterDigit('3')">3</button>
+
+        <button class="key" onclick="enterDigit('4')">4</button>
+        <button class="key" onclick="enterDigit('5')">5</button>
+        <button class="key" onclick="enterDigit('6')">6</button>
+
+        <button class="key" onclick="enterDigit('7')">7</button>
+        <button class="key" onclick="enterDigit('8')">8</button>
+        <button class="key" onclick="enterDigit('9')">9</button>
+
+        <div></div>
+        <button class="key" onclick="enterDigit('0')">0</button>
+        <button class="key" onclick="deleteDigit()">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="notepadScreen" class="screen">
+    <div class="notepad">
+      <h3>06 de Junio del 2026</h3>
+      <h4>Sábado 12:00 a.m.</h4>
+      <h5>___________________________________________ㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤ</h5>
+      <h6>Mi Querida Michelle 💐</h6>
+
+      <p>
+        Quiero que sepas lo feliz que soy por tenerte en mi vida. Desde que llegaste,
+        todo cambió para mejor. Me haces sentir amado, cuidado y acompañado de una forma
+        que nunca antes había sentido.
+      </p>
+
+      <p>
+        A tu lado aprendí lo que es el amor verdadero, ese que se demuestra con acciones,
+        con palabras sinceras y con esos pequeños detalles que hacen la diferencia.
+        Gracias por estar siempre conmigo, por darme tu tiempo, tu cariño y tu comprensión.
+      </p>
+
+      <p>
+        No sé cómo explicarlo, pero contigo mi corazón está en paz. Eres mi alegría diaria
+        y la razón de tantas sonrisas.
+      </p>
+
+      <p>
+        A tu lado aprendí lo que es el amor verdadero, ese que se demuestra con acciones, con palabras sinceras y con esos pequeños detalles que hacen la diferencia. Gracias por estar siempre conmigo, por darme tu tiempo, tu cariño y tu comprensión.A tu lado aprendí lo que es el amor verdadero, ese que se demuestra con acciones, con palabras sinceras y con esos pequeños detalles que hacen la diferencia. Gracias por estar siempre conmigo, por darme tu tiempo, tu cariño y tu comprensión.A tu lado aprendí lo que es el amor verdadero, ese que se demuestra con acciones, con palabras sinceras y con esos pequeños detalles que hacen la diferencia. Gracias por estar siempre conmigo, por darme tu tiempo, tu cariño y tu comprensión.A tu lado aprendí lo que es el amor verdadero, ese que se demuestra con acciones, con palabras sinceras y con esos pequeños detalles que hacen la diferencia. Gracias por estar siempre conmigo, por darme tu tiempo, tu cariño y tu comprensión.
+      </p>
+
+      <p>
+        Te amo profundamente. ♡
+      </p>
+    </div>
+  </div>
+
+  <audio id="bgMusic" loop preload="auto">
+    <source src="cancion.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const correctPassword = '231125';
+    let input = '';
+
+    function enterDigit(digit) {
+      if (input.length < 6) {
+        input += digit;
+      }
+      updateDisplay();
+      if (input.length === 6) checkPassword();
+    }
+
+    function deleteDigit() {
+      input = input.slice(0, -1);
+      updateDisplay();
+    }
+
+    function updateDisplay() {
+      const display = document.getElementById('inputDisplay');
+      display.textContent = input.padEnd(6, '*');
+    }
+
+    function checkPassword() {
+        if (input === correctPassword) {
+          document.getElementById('passwordScreen').classList.remove('active');
+          document.getElementById('notepadScreen').classList.add('active');
+
+          const music = document.getElementById('bgMusic');
+          music.volume = 0.6;
+
+          music.play().then(() => {
+              console.log('Música iniciada');
+          }).catch(error => {
+              console.log('Interacción necesaria cumplida:', error);
+          });
+
+          window.scrollTo({
+              top: 0,
+              behavior: 'smooth'
+          });
+        } else {
+          alert('Uyno bb, intenta otra vez jejej');
+          input = '';
+          updateDisplay();
+        }
+    }
+  </script>
+
+</body>
+</html>
